@@ -1,0 +1,16 @@
+stages:
+  preprocess:
+    cmd: python src/flows/rag_update_flow.py
+    deps:
+      - src/ingestion/loader.py
+      - src/ingestion/cleaner.py
+      - data/raw
+    outs:
+      - data/processed
+  embeddings:
+    cmd: python src/flows/rag_update_flow.py
+    deps:
+      - src/embedding/generate.py
+      - data/processed
+    outs:
+      - data/embeddings

@@ -1,0 +1,74 @@
+version: '3.9'
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    command: mlflow server --backend-store-uri sqlite:///mlflow.db --default-artifact-root /app/mlruns --host 0.0.0.0 --port 5000
+    volumes:
+      - ./mlflow.db:/app/mlflow.db
+      - ./mlruns:/app/mlruns
+    ports:
+      - "5000:5000"
+
+  prefect:
+    image: prefecthq/prefect:2-latest
+    environment:
+      - PREFECT_API_SERVICES_DATABASE_CONNECTION_URL=sqlite+aiosqlite:///home/prefect/.prefect/prefect.db
+    command: bash -c "prefect server start"
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./:/workspace
+    working_dir: /workspace
+
+  api:
+    build: .
+    command: uvicorn src.app.api:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mlflow
+      - prefect
+      - ollama
+
+  streamlit:
+    build: .
+    command: streamlit run src/app/ui.py --server.port 8501 --server.address 0.0.0.0
+    volumes:
+      - ./:/app
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command: --config.file=/etc/prometheus/prometheus.yml --web.listen-address=:9090
+    ports:
+      - "9090:9090"
+    depends_on:
+      - api
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  ollama_models:
+  grafana_data:

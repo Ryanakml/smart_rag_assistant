@@ -1,0 +1,15 @@
+# Prefect deployment configuration
+
+name: rag_update_deployment
+work_pool:
+  name: local-pool
+  work_queue_name: default
+  job_variables: {}
+
+flows:
+  - entrypoint: src/flows/rag_update_flow.py:rag_update_flow
+    name: rag_update_flow
+    version: 1.0.0
+    tags: [rag, embeddings]
+    parameters: {poll: true, iterations: 1000000}
+    schedule: null
