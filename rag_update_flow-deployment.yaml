@@ -1,0 +1,55 @@
+###
+### A complete description of a Prefect Deployment for flow 'rag_update_flow'
+###
+name: rag_update_flow
+description: null
+version: 12039e49621120c53b740735ddf15fc1
+# The work queue that will handle this deployment's runs
+work_queue_name: default
+work_pool_name: local-pool
+tags: []
+parameters: {}
+schedule: null
+schedules: []
+is_schedule_active: null
+infra_overrides: {}
+
+###
+### DO NOT EDIT BELOW THIS LINE
+###
+flow_name: rag_update_flow
+manifest_path: null
+infrastructure:
+  type: process
+  env: {}
+  labels: {}
+  name: null
+  command: null
+  stream_output: true
+  working_dir: null
+  _block_document_id: 1bf73f33-af6c-4825-b8cd-a9ef248a08c4
+  _block_document_name: anonymous-f3583c47-50e0-4070-8e94-292509318671
+  _is_anonymous: true
+  block_type_slug: process
+  _block_type_slug: process
+storage: null
+path: /Users/ryanakmalpasya/Documents/[1] BS/[2] Freelance/[3] PROJECTS/MLOPS/Offline
+  RAG Chatbot/smart_rag_assistant
+entrypoint: src/flows/rag_update_flow.py:rag_update_flow
+parameter_openapi_schema:
+  title: Parameters
+  type: object
+  properties:
+    args:
+      position: 0
+      title: args
+    kwargs:
+      position: 1
+      title: kwargs
+  required:
+  - args
+  - kwargs
+  definitions: null
+timestamp: '2025-10-06T14:12:08.863340+00:00'
+triggers: []
+enforce_parameter_schema: null
